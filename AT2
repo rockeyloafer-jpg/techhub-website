@@ -1,0 +1,508 @@
+import { useMemo, useState } from "react"
+
+type Page = "home" | "listing" | "product" | "login" | "cart" | "checkout"
+
+type Category = {
+  id: string
+  title: string
+  desc: string
+  image: string
+  items: string[]
+}
+
+type Product = {
+  id: number
+  name: string
+  price: string
+  tag: string
+  category: string
+  image: string
+  desc: string
+  specs: string[]
+}
+
+const categories: Category[] = [
+  {
+    id: "phones",
+    title: "Smartphones & Tablets",
+    desc: "Latest phones, tablets, and mobile essentials.",
+    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=80",
+    items: ["iPhone 15", "Samsung Galaxy S", "iPad Air"],
+  },
+  {
+    id: "laptops",
+    title: "Laptops & Accessories",
+    desc: "Study, work, and business devices with useful add-ons.",
+    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+    items: ["MacBook Air", "Dell XPS", "Logitech Mouse"],
+  },
+  {
+    id: "gaming",
+    title: "Gaming & Entertainment",
+    desc: "Consoles, controllers, and immersive gaming gear.",
+    image: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80",
+    items: ["PlayStation 5", "Xbox Controller", "Gaming Headset"],
+  },
+  {
+    id: "smarthome",
+    title: "Smart Home Devices",
+    desc: "Connected living with smart speakers and cameras.",
+    image: "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80",
+    items: ["Google Nest Hub", "Smart Camera", "Smart Bulbs"],
+  },
+]
+
+const products: Product[] = [
+  {
+    id: 1,
+    name: "MacBook Air M3",
+    price: "$1,699",
+    tag: "Best for work & study",
+    category: "Laptops & Accessories",
+    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+    desc: "Lightweight laptop with strong everyday performance for students and professionals.",
+    specs: ["13-inch display", "M3 chip", "8GB RAM", "256GB SSD"],
+  },
+  {
+    id: 2,
+    name: "PlayStation 5 Slim",
+    price: "$799",
+    tag: "Top gaming pick",
+    category: "Gaming & Entertainment",
+    image: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=900&q=80",
+    desc: "Popular console with strong performance, immersive graphics, and smooth gameplay.",
+    specs: ["1TB storage", "4K gaming", "Slim design", "DualSense controller"],
+  },
+  {
+    id: 3,
+    name: "Google Nest Hub",
+    price: "$179",
+    tag: "Smart home starter",
+    category: "Smart Home Devices",
+    image: "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80",
+    desc: "A simple smart display for home control, entertainment, and voice assistance.",
+    specs: ["Voice assistant", "Smart home control", "Touchscreen", "Compact design"],
+  },
+  {
+    id: 4,
+    name: "iPhone 15",
+    price: "$1,399",
+    tag: "Most wanted",
+    category: "Smartphones & Tablets",
+    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=900&q=80",
+    desc: "Premium smartphone with strong camera quality and a smooth user experience.",
+    specs: ["Super Retina display", "Advanced camera", "5G support", "USB-C"],
+  },
+]
+
+function NavButton({
+  label,
+  target,
+  page,
+  setPage,
+}: {
+  label: string
+  target: Page
+  page: Page
+  setPage: (page: Page) => void
+}) {
+  return (
+    <button
+      onClick={() => setPage(target)}
+      className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+        page === target ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+function ProductCard({
+  product,
+  onView,
+  buttonLabel = "View Product",
+}: {
+  product: Product
+  onView: () => void
+  buttonLabel?: string
+}) {
+  return (
+    <div className="rounded-xl bg-white p-4 shadow hover:shadow-lg">
+      <img src={product.image} alt={product.name} className="h-44 w-full rounded-lg object-cover" />
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">{product.tag}</p>
+      <h3 className="mt-2 text-lg font-semibold">{product.name}</h3>
+      <p className="mt-1 text-sm text-slate-500">{product.category}</p>
+      <p className="mt-3 text-sm text-slate-600">{product.desc}</p>
+      <p className="mt-3 font-bold">{product.price}</p>
+      <button onClick={onView} className="mt-4 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
+        {buttonLabel}
+      </button>
+    </div>
+  )
+}
+
+function AppShell({
+  children,
+  page,
+  setPage,
+  cartCount,
+}: {
+  children: React.ReactNode
+  page: Page
+  setPage: (page: Page) => void
+  cartCount: number
+}) {
+  return (
+    <div className="min-h-screen bg-[#f6f4ef] text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+          <button onClick={() => setPage("home")} className="text-left">
+            <h1 className="text-2xl font-bold tracking-tight text-green-800">TechHub Electronics</h1>
+          </button>
+          <nav className="flex flex-wrap items-center gap-2">
+            <NavButton label="Home" target="home" page={page} setPage={setPage} />
+            <NavButton label="Shop" target="listing" page={page} setPage={setPage} />
+            <NavButton label="Product" target="product" page={page} setPage={setPage} />
+            <NavButton label="Login" target="login" page={page} setPage={setPage} />
+            <NavButton label={`Cart (${cartCount})`} target="cart" page={page} setPage={setPage} />
+          </nav>
+        </div>
+      </header>
+
+      {children}
+
+      <footer className="bg-[#3b2f25] text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-4">
+          <div>
+            <p className="text-2xl font-bold">TechHub</p>
+            <p className="mt-3 text-sm text-slate-200">Modern electronics for study, work, gaming, and smart homes.</p>
+          </div>
+          <div>
+            <p className="font-semibold">Shop</p>
+            <ul className="mt-3 space-y-2 text-sm text-slate-200">
+              <li>Smartphones</li>
+              <li>Laptops</li>
+              <li>Gaming</li>
+              <li>Smart Home</li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-semibold">About</p>
+            <ul className="mt-3 space-y-2 text-sm text-slate-200">
+              <li>Our Story</li>
+              <li>Support</li>
+              <li>Delivery</li>
+              <li>Returns</li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-semibold">Help</p>
+            <ul className="mt-3 space-y-2 text-sm text-slate-200">
+              <li>Contact</li>
+              <li>FAQs</li>
+              <li>Privacy Policy</li>
+              <li>Terms</li>
+            </ul>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+function HomePage({ setPage, addToCart }: { setPage: (page: Page) => void; addToCart: () => void }) {
+  return (
+    <>
+      <section className="w-full bg-white">
+        <div className="relative h-[420px] w-full overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80"
+            alt="Technology hero banner"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/40" />
+
+          <div className="relative mx-auto max-w-7xl px-6 py-24 text-white">
+            <h2 className="text-4xl font-bold md:text-5xl">Discover Smart Technology</h2>
+            <p className="mt-4 max-w-xl text-lg">
+              Explore modern electronics crafted for everyday life. From laptops to gaming gear, TechHub brings technology closer to you.
+            </p>
+
+            <button onClick={() => setPage("listing")} className="mt-6 rounded bg-green-600 px-6 py-3 font-medium hover:bg-green-700">
+              Shop Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#f6f4ef] py-14">
+        <div className="mx-auto max-w-7xl px-6">
+          <h3 className="mb-10 text-center text-3xl font-bold">Explore Our Collections</h3>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category) => (
+              <div key={category.id} className="rounded-xl bg-white p-4 shadow hover:shadow-lg">
+                <img src={category.image} alt={category.title} className="h-40 w-full rounded-lg object-cover" />
+                <h4 className="mt-4 text-lg font-semibold">{category.title}</h4>
+                <p className="mt-2 text-sm text-slate-600">{category.desc}</p>
+                <button onClick={() => setPage("listing")} className="mt-3 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
+                  Shop Now
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-14">
+        <div className="mx-auto max-w-7xl px-6">
+          <h3 className="mb-10 text-center text-3xl font-bold">Our Bestsellers</h3>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} onView={addToCart} buttonLabel="Add to Cart" />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-green-800 py-16 text-white">
+        <div className="mx-auto max-w-3xl text-center">
+          <h3 className="text-3xl font-bold">Join Our Tech Club</h3>
+          <p className="mt-4 text-lg">Receive exclusive tech deals, early product releases and special discounts every month.</p>
+          <button className="mt-6 rounded bg-white px-6 py-3 font-semibold text-green-800">Learn More</button>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function ListingPage({ setPage }: { setPage: (page: Page) => void }) {
+  return (
+    <section className="bg-[#f6f4ef] py-14">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-bold">Shop Electronics</h2>
+          <p className="mt-3 text-slate-600">Browse our product categories and find the devices that match your study, work, gaming, or home needs.</p>
+        </div>
+
+        <div className="mb-8 flex flex-wrap gap-3">
+          {["All", "Smartphones", "Laptops", "Gaming", "Smart Home"].map((filter) => (
+            <button key={filter} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">
+              {filter}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} onView={() => setPage("product")} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ProductPage({ selectedProduct, setPage, addToCart }: { selectedProduct: Product; setPage: (page: Page) => void; addToCart: () => void }) {
+  return (
+    <section className="bg-[#f6f4ef] py-14">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="rounded-xl bg-white p-6 shadow">
+            <img src={selectedProduct.image} alt={selectedProduct.name} className="h-[430px] w-full rounded-lg object-cover" />
+            <div className="mt-4 grid grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <img key={i} src={selectedProduct.image} alt={`${selectedProduct.name} thumbnail ${i + 1}`} className="h-20 w-full rounded-lg object-cover" />
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow">
+            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">{selectedProduct.category}</p>
+            <h2 className="mt-2 text-3xl font-bold">{selectedProduct.name}</h2>
+            <p className="mt-3 text-2xl font-bold text-green-700">{selectedProduct.price}</p>
+            <p className="mt-4 leading-7 text-slate-600">{selectedProduct.desc}</p>
+
+            <div className="mt-6">
+              <h3 className="text-lg font-semibold">Key Specifications</h3>
+              <ul className="mt-3 space-y-2 text-sm text-slate-700">
+                {selectedProduct.specs.map((spec) => (
+                  <li key={spec} className="rounded-lg bg-slate-100 px-4 py-3">{spec}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button onClick={addToCart} className="rounded bg-green-600 px-5 py-3 font-medium text-white hover:bg-green-700">
+                Add to Cart
+              </button>
+              <button onClick={() => setPage("checkout")} className="rounded border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 hover:bg-slate-100">
+                Buy Now
+              </button>
+            </div>
+
+            <div className="mt-6 rounded-lg bg-slate-100 p-4 text-sm text-slate-600">
+              Click & Collect and same-day delivery are available for selected metro locations.
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12">
+          <h3 className="mb-6 text-2xl font-bold">You May Also Like</h3>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <div key={`related-${product.id}`} className="rounded-xl bg-white p-4 shadow">
+                <img src={product.image} alt={product.name} className="h-36 w-full rounded-lg object-cover" />
+                <h4 className="mt-3 font-semibold">{product.name}</h4>
+                <p className="mt-1 text-sm text-slate-500">{product.price}</p>
+                <button onClick={() => setPage("product")} className="mt-3 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
+                  View
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function LoginPage() {
+  return (
+    <section className="bg-[#f6f4ef] py-16">
+      <div className="mx-auto max-w-md px-6">
+        <div className="rounded-xl bg-white p-8 shadow">
+          <h2 className="text-3xl font-bold">Welcome Back</h2>
+          <p className="mt-3 text-slate-600">Sign in to manage your account, saved items, and orders.</p>
+          <div className="mt-6 space-y-4">
+            <input className="w-full rounded-lg border border-slate-300 px-4 py-3" placeholder="Email address" />
+            <input type="password" className="w-full rounded-lg border border-slate-300 px-4 py-3" placeholder="Password" />
+            <button className="w-full rounded bg-green-600 px-5 py-3 font-medium text-white hover:bg-green-700">Sign In</button>
+            <button className="w-full rounded border border-slate-300 bg-white px-5 py-3 font-medium text-slate-700 hover:bg-slate-100">Create Account</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CartPage({ selectedProduct, setPage }: { selectedProduct: Product; setPage: (page: Page) => void }) {
+  return (
+    <section className="bg-[#f6f4ef] py-14">
+      <div className="mx-auto max-w-7xl px-6">
+        <h2 className="text-3xl font-bold">Your Cart</h2>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.5fr,0.8fr]">
+          <div className="rounded-xl bg-white p-6 shadow">
+            <div className="flex items-start gap-4 border-b pb-5">
+              <img src={selectedProduct.image} alt={selectedProduct.name} className="h-28 w-28 rounded-lg object-cover" />
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold">{selectedProduct.name}</h3>
+                <p className="mt-1 text-sm text-slate-500">{selectedProduct.category}</p>
+                <p className="mt-2 font-bold">{selectedProduct.price}</p>
+              </div>
+              <div className="rounded bg-slate-100 px-3 py-2 text-sm">Qty: 1</div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow">
+            <h3 className="text-xl font-semibold">Order Summary</h3>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
+              <div className="flex justify-between"><span>Subtotal</span><span>{selectedProduct.price}</span></div>
+              <div className="flex justify-between"><span>Shipping</span><span>$15</span></div>
+              <div className="flex justify-between"><span>Tax</span><span>$0</span></div>
+              <div className="flex justify-between border-t pt-3 text-base font-bold text-slate-900"><span>Total</span><span>$1,714</span></div>
+            </div>
+            <button onClick={() => setPage("checkout")} className="mt-6 w-full rounded bg-green-600 px-5 py-3 font-medium text-white hover:bg-green-700">
+              Proceed to Checkout
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CheckoutPage({ selectedProduct }: { selectedProduct: Product }) {
+  return (
+    <section className="bg-[#f6f4ef] py-14">
+      <div className="mx-auto max-w-7xl px-6">
+        <h2 className="text-3xl font-bold">Checkout</h2>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.5fr,0.8fr]">
+          <div className="space-y-6">
+            <div className="rounded-xl bg-white p-6 shadow">
+              <h3 className="text-xl font-semibold">Shipping Information</h3>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <input className="rounded-lg border border-slate-300 px-4 py-3" placeholder="First name" />
+                <input className="rounded-lg border border-slate-300 px-4 py-3" placeholder="Last name" />
+                <input className="rounded-lg border border-slate-300 px-4 py-3 md:col-span-2" placeholder="Street address" />
+                <input className="rounded-lg border border-slate-300 px-4 py-3" placeholder="City" />
+                <input className="rounded-lg border border-slate-300 px-4 py-3" placeholder="Postcode" />
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-white p-6 shadow">
+              <h3 className="text-xl font-semibold">Payment Method</h3>
+              <div className="mt-4 space-y-3 text-sm text-slate-700">
+                <label className="flex items-center gap-3 rounded-lg bg-slate-100 px-4 py-3"><input type="radio" name="payment" defaultChecked /> Credit / Debit Card</label>
+                <label className="flex items-center gap-3 rounded-lg bg-slate-100 px-4 py-3"><input type="radio" name="payment" /> PayPal</label>
+                <label className="flex items-center gap-3 rounded-lg bg-slate-100 px-4 py-3"><input type="radio" name="payment" /> Apple Pay</label>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white p-6 shadow">
+            <h3 className="text-xl font-semibold">Your Order</h3>
+            <div className="mt-4 space-y-3 text-sm text-slate-600">
+              <div className="flex justify-between"><span>{selectedProduct.name}</span><span>{selectedProduct.price}</span></div>
+              <div className="flex justify-between"><span>Shipping</span><span>$15</span></div>
+              <div className="flex justify-between border-t pt-3 text-base font-bold text-slate-900"><span>Total</span><span>$1,714</span></div>
+            </div>
+            <button className="mt-6 w-full rounded bg-green-600 px-5 py-3 font-medium text-white hover:bg-green-700">
+              Complete Purchase
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function DebugPanel({ page, cartCount }: { page: Page; cartCount: number }) {
+  return (
+    <section className="border-t border-dashed border-slate-300 bg-white/70 px-6 py-4 text-xs text-slate-500">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+        <span>Debug state</span>
+        <span>Current page: {page}</span>
+        <span>Cart count: {cartCount}</span>
+        <span>Products loaded: {products.length}</span>
+        <span>Categories loaded: {categories.length}</span>
+      </div>
+    </section>
+  )
+}
+
+export default function TechHubWebsitePrototype() {
+  const [page, setPage] = useState<Page>("home")
+  const [cartCount, setCartCount] = useState(1)
+
+  const selectedProduct = useMemo(() => products[0], [])
+
+  const addToCart = () => {
+    setCartCount((count) => count + 1)
+    setPage("cart")
+  }
+
+  return (
+    <AppShell page={page} setPage={setPage} cartCount={cartCount}>
+      {page === "home" && <HomePage setPage={setPage} addToCart={addToCart} />}
+      {page === "listing" && <ListingPage setPage={setPage} />}
+      {page === "product" && <ProductPage selectedProduct={selectedProduct} setPage={setPage} addToCart={addToCart} />}
+      {page === "login" && <LoginPage />}
+      {page === "cart" && <CartPage selectedProduct={selectedProduct} setPage={setPage} />}
+      {page === "checkout" && <CheckoutPage selectedProduct={selectedProduct} />}
+      <DebugPanel page={page} cartCount={cartCount} />
+    </AppShell>
+  )
+}
